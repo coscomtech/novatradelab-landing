@@ -392,6 +392,24 @@
       color: var(--muted);
     }
 
+    .waitlist-status {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      color: #dbeafe;
+      font-size: 0.95rem;
+    }
+
+    .btn[disabled] {
+      opacity: 0.7;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
     footer {
       border-top: 1px solid var(--border);
       padding: 32px 0 48px;
@@ -598,10 +616,11 @@
             <h2>Join the NovaTradeLab waitlist</h2>
             <p class="section-lead">Be first to access NovaTradeLab V1, receive launch updates, and get early strategy templates.</p>
           </div>
-          <form class="waitlist-form" action="#" method="post">
+          <form class="waitlist-form" id="waitlist-form" action="#" method="post">
             <input type="email" name="email" placeholder="Enter your email" aria-label="Email address" required />
-            <button class="btn btn-primary" type="submit">Join the Waitlist</button>
+            <button class="btn btn-primary" type="submit" id="waitlist-submit">Join the Waitlist</button>
           </form>
+          <div class="waitlist-status" id="waitlist-status" role="status" aria-live="polite"></div>
         </div>
       </section>
     </main>
@@ -656,6 +675,56 @@
 
     updateCountdown();
     setInterval(updateCountdown, 1000);
+
+    const waitlistForm = document.getElementById("waitlist-form");
+    const waitlistSubmit = document.getElementById("waitlist-submit");
+    const waitlistStatus = document.getElementById("waitlist-status");
+
+    waitlistForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const emailInput = waitlistForm.querySelector("input[name=\"email\"]");
+      const email = emailInput.value.trim();
+
+      if (!email) {
+        waitlistStatus.textContent = "❌ Something went wrong. Please try again.";
+        waitlistStatus.style.display = "block";
+        return;
+      }
+
+      // Lock the UI while submitting the email.
+      waitlistSubmit.disabled = true;
+      waitlistSubmit.textContent = "Joining...";
+      waitlistStatus.style.display = "none";
+
+      try {
+        // Send the email to the Google Apps Script endpoint.
+        const response = await fetch(
+          "https://script.google.com/macros/s/AKfycbyi_ICAR_gnFA3u65rvOyS71Z1U2hmU8CGyqeH1pLwt_MmdPhzoACVLnxHCjE-Qnok9/exec",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ email }),
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Request failed");
+        }
+
+        waitlistForm.style.display = "none";
+        waitlistStatus.textContent = "✅ You're on the waitlist! We'll be in touch soon.";
+        waitlistStatus.style.display = "block";
+      } catch (error) {
+        waitlistStatus.textContent = "❌ Something went wrong. Please try again.";
+        waitlistStatus.style.display = "block";
+      } finally {
+        waitlistSubmit.disabled = false;
+        waitlistSubmit.textContent = "Join the Waitlist";
+      }
+    });
   </script>
 </body>
 </html>
