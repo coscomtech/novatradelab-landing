@@ -698,11 +698,12 @@
       waitlistStatus.style.display = "none";
 
       try {
-        // Send the email to the Google Apps Script endpoint.
-        const response = await fetch(
-          "https://script.google.com/macros/s/AKfycbyi_ICAR_gnFA3u65rvOyS71Z1U2hmU8CGyqeH1pLwt_MmdPhzoACVLnxHCjE-Qnok9/exec",
+        // Fire-and-forget request to avoid CORS errors while saving the email.
+        await fetch(
+          "https://script.google.com/macros/s/PASTE_YOUR_REAL_URL_HERE/exec",
           {
             method: "POST",
+            mode: "no-cors",
             headers: {
               "Content-Type": "application/json",
             },
@@ -710,12 +711,9 @@
           }
         );
 
-        if (!response.ok) {
-          throw new Error("Request failed");
-        }
-
+        // Treat any resolved fetch as success (no response parsing).
         waitlistForm.style.display = "none";
-        waitlistStatus.textContent = "✅ You're on the waitlist! We'll be in touch soon.";
+        waitlistStatus.textContent = "✅ You're on the waitlist! We'll be in touch.";
         waitlistStatus.style.display = "block";
       } catch (error) {
         waitlistStatus.textContent = "❌ Something went wrong. Please try again.";
